@@ -180,8 +180,15 @@ h1, h2, h3, p { margin: 0; }
 .cat { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 6px 2px 8px; border-radius: 16px; -webkit-touch-callout: none; transition: opacity .15s ease, transform .15s ease; }
 .cat:active, .cat.pressing { background: var(--press); }
 .cat.pressing { transform: scale(.95); }
-.cat-name { max-width: 100%; padding: 0 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-.cat-circle { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.cat-name { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 2.3em; font-size: 12px; font-weight: 600; line-height: 1.15; }
+.cat-name > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0 1px; text-align: center; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.cat-circle { position: relative; flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.edit-badge { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--text2); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.cat-circle .edit-badge svg { width: 12px; height: 12px; stroke-width: 2.4; }
+.cat.drag-src { opacity: .2; }
+.drag-ghost { position: fixed; z-index: 400; pointer-events: none; transform: translate(-50%, -50%) scale(1.12); opacity: .95; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .25)); }
+.tb-text { min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 17px; font-weight: 700; color: var(--accent); }
+.tb-text:active { background: var(--accent-soft); }
 .cat-circle svg { width: 27px; height: 27px; }
 .cat-sum { max-width: 100%; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .cat.zero { opacity: .38; }
@@ -302,6 +309,10 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 .list-row.danger { color: var(--red); }
 .rate { width: 116px; min-height: 44px; padding: 0 12px; text-align: right; background: var(--card2); box-shadow: none; }
 .rate-cur { width: 38px; font-weight: 600; color: var(--text2); }
+.switch { position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--seg-bg); transition: background .2s ease; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s ease; }
+.switch.on { background: var(--green); }
+.switch.on::after { transform: translateX(20px); }
 .ver { margin-top: 22px; text-align: center; font-size: 12px; color: var(--text3); }
 
 /* Сводки */
@@ -363,7 +374,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 (function () {
   /* ================= Константы ================= */
   const APP_ID = 'uchet-deneg';
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const BACKUP_FORMAT = 1;
   const DB_NAME = 'uchet-deneg';
   const DB_STORE = 'kv';
@@ -377,10 +388,20 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   const MONTHS_PREP = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
   const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  // Мягкая палитра для счетов и категорий: приглушённые тона, белая иконка читается на каждом
   const PALETTE = [
-    '#ef5350', '#f57c3a', '#f4b400', '#c0a24a', '#9ccc3d', '#3dbb6e', '#26866a', '#1fb0a2', '#29a3e0', '#4a7bf0',
-    '#4c5bd4', '#7a5ce6', '#a55ad8', '#d2559f', '#f26d94', '#b0744e', '#d39352', '#7b8496', '#56698f', '#3b4252'
+    '#de828e', '#e59480', '#e3a86d', '#d6b15c', '#a2b86f', '#74b47c', '#65a485', '#5fb49d', '#56adb3', '#70add7', '#7c9ade', '#8e8ed7',
+    '#aa92d3', '#bc8bc6', '#c889b1', '#e396b0', '#a47c65', '#c3a179', '#919bac', '#637e9c', '#586174', '#9c639c', '#75955f', '#4d859d'
   ];
+  // Порядок автоматического выбора цвета: соседние цвета заметно отличаются
+  const ASSIGN_ORDER = [9, 0, 5, 2, 12, 8, 15, 3, 10, 1, 7, 13, 4, 19, 16, 11, 6, 14, 17, 23, 21, 22, 18, 20];
+  // Цвета версии 1.0.0 → ближайшие из новой палитры (переводятся при загрузке данных)
+  const OLD_COLORS = new Map([
+    ['#ef5350', '#de828e'], ['#f57c3a', '#e59480'], ['#f4b400', '#d6b15c'], ['#c0a24a', '#c3a179'], ['#9ccc3d', '#a2b86f'],
+    ['#3dbb6e', '#74b47c'], ['#26866a', '#65a485'], ['#1fb0a2', '#5fb49d'], ['#29a3e0', '#70add7'], ['#4a7bf0', '#7c9ade'],
+    ['#4c5bd4', '#8e8ed7'], ['#7a5ce6', '#aa92d3'], ['#a55ad8', '#bc8bc6'], ['#d2559f', '#c889b1'], ['#f26d94', '#e396b0'],
+    ['#b0744e', '#a47c65'], ['#d39352', '#e3a86d'], ['#7b8496', '#919bac'], ['#56698f', '#637e9c'], ['#3b4252', '#586174']
+  ]);
   const UNCAT = { id: null, name: 'Без категории', color: '#8e8e96', icon: 'question' };
   const GROUP_ORDER = { accounts: 0, savings: 1, hidden: 2 };
 
@@ -458,12 +479,43 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     tag: '<path d="M3.5 12.1V5c0-.8.7-1.5 1.5-1.5h7.1c.4 0 .8.2 1.1.4l7.4 7.4c.6.6.6 1.5 0 2.1l-7.1 7.1c-.6.6-1.5.6-2.1 0L4 13.2c-.3-.3-.5-.7-.5-1.1z"/><circle cx="8" cy="8" r="1.4"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>',
     dots: DOT(6, 12, 1.6) + DOT(12, 12, 1.6) + DOT(18, 12, 1.6),
-    question: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4"/>' + DOT(12, 16.8, 1)
+    question: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4"/>' + DOT(12, 16.8, 1),
+    // Добавлены в 1.1.0
+    piggy: '<path d="M4.5 12.5c0-3.6 3.4-6 7.5-6 1.5 0 2.9.3 4.1.9l2.4-1.4v3c.8.8 1.4 1.8 1.6 2.9h1.4v3.2h-1.6c-.5 1.1-1.3 2-2.4 2.7v2.2h-2.6v-1.4a10 10 0 0 1-3.8 0v1.4H8.5v-2.2c-2.5-1.2-4-3.3-4-5.3z"/>' + DOT(15.8, 11, 0.9) + '<path d="M10 9h3"/>',
+    euro: '<path d="M17.5 7.4a6.5 6.5 0 1 0 0 9.2"/><path d="M4.5 10.2H13M4.5 13.8H13"/>',
+    dollar: '<path d="M16.5 8c-.6-1.5-2.3-2.5-4.5-2.5-2.6 0-4.3 1.3-4.3 3.2 0 4.4 9 2.4 9 6.8 0 1.9-1.9 3.2-4.7 3.2-2.3 0-4.1-1-4.8-2.6"/><path d="M12 3v18"/>',
+    hryvnia: '<path d="M7.5 8c.7-1.6 2.4-2.6 4.6-2.6 2.6 0 4.4 1.4 4.4 3.4 0 3.9-9 4-9 7.6 0 1.6 1.6 2.8 4 2.8 2.3 0 4-.9 4.8-2.4"/><path d="M5 10.5h14M5 14h14"/>',
+    basket: '<path d="M3.5 10h17l-1.6 8.3a2 2 0 0 1-2 1.7H7.1a2 2 0 0 1-2-1.7z"/><path d="m8 10 3-6M16 10l-3-6M9.5 13.5v3M14.5 13.5v3"/>',
+    pizza: '<path d="M12 21 3.5 5.5c5.3-2.7 11.7-2.7 17 0z"/><path d="M4.9 8.3c4.5-2 9.7-2 14.2 0"/>' + DOT(10, 11, 1.1) + DOT(14.2, 12.2, 1.1) + DOT(11.8, 15.6, 1.1),
+    burger: '<path d="M4 10.5c0-3.6 3.6-6 8-6s8 2.4 8 6z"/><path d="M3.5 13.5h17"/><path d="M4.5 16.5h15v1a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5z"/>',
+    wine: '<path d="M7.5 3.5h9c.3 4.4-1.4 7.5-4.5 7.5S7.2 7.9 7.5 3.5z"/><path d="M12 11v8.5M8.5 20h7"/>',
+    train: '<rect x="5.5" y="3.5" width="13" height="14" rx="3"/><path d="M5.5 11h13M10 7h4"/>' + DOT(9, 14.25, 1) + DOT(15, 14.25, 1) + '<path d="m8 21 2-3.5M16 21l-2-3.5"/>',
+    bike: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9.5 9H15l3.5 7M9.5 9l3 7H5.5M15 9l-1-2.5h2.5"/><path d="M8 6.5h3"/>',
+    bed: '<path d="M3 19V7M3 15h18v4M21 15v-2.5A2.5 2.5 0 0 0 18.5 10H11v5"/><circle cx="7" cy="12" r="1.8"/>',
+    suitcase: '<rect x="4" y="7" width="16" height="12.5" rx="2.5"/><path d="M9 7V5.5c0-.8.7-1.5 1.5-1.5h3c.8 0 1.5.7 1.5 1.5V7M8.5 7v12.5M15.5 7v12.5"/>',
+    umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 1-4 0M12 3v1"/>',
+    shield: '<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
+    cloud: '<path d="M7.5 18.5H17a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.2 3.5 3.5 0 0 0 .7 6.8z"/>',
+    laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 18.5h19"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8.5 21h7M12 17v4"/>',
+    headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
+    camera: '<path d="M4 8.5h3L8.5 6h7L17 8.5h3a1 1 0 0 1 1 1V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    flower: '<path d="M12 21v-7"/><path d="M12 14c-3.5 0-5.5-2.5-5.5-6.5L9 9l3-5 3 5 2.5-1.5c0 4-2 6.5-5.5 6.5z"/><path d="M12 18c-1.5-1.8-3.5-2.5-5.5-2.5M12 18c1.5-1.8 3.5-2.5 5.5-2.5"/>',
+    cake: '<path d="M4 20.5h16M5.5 20.5v-7A1.5 1.5 0 0 1 7 12h10a1.5 1.5 0 0 1 1.5 1.5v7"/><path d="M5.5 15.5c1.2 0 1.5 1 2.6 1s1.4-1 2.6-1 1.4 1 2.6 1 1.4-1 2.6-1 1.4 1 2.6 1"/><path d="M12 12V9.5M12 6.8c-.8-.8-.8-1.8 0-3 .8 1.2.8 2.2 0 3z"/>',
+    sparkles: '<path d="M11 3.5c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6z"/><path d="M18.5 14.5c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/>',
+    flame: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.4-5 3.4-8 .9 1 1.4 2.2 1.6 3.4 1.4-1.6 2.4-4.2 2-7.3 3.4 2.2 5 5.9 5 9.6 0 4.7-2.6 7.9-6 7.9z"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/>' + DOT(9, 10, 1.1) + DOT(15, 10, 1.1),
+    paw: '<ellipse cx="12" cy="15.5" rx="4" ry="3.5"/><ellipse cx="6.3" cy="10.3" rx="1.7" ry="2.2"/><ellipse cx="9.9" cy="6.6" rx="1.7" ry="2.2"/><ellipse cx="14.1" cy="6.6" rx="1.7" ry="2.2"/><ellipse cx="17.7" cy="10.3" rx="1.7" ry="2.2"/>',
+    tooth: '<path d="M8 4c-2.5 0-4 1.9-4 4.4 0 2.2 1 3.6 1.6 5.4.6 1.9.7 4.2 1.4 5.6.4.8 1.4.8 1.7-.1.5-1.6.8-4.6 3.3-4.6s2.8 3 3.3 4.6c.3.9 1.3.9 1.7.1.7-1.4.8-3.7 1.4-5.6.6-1.8 1.6-3.2 1.6-5.4C20 5.9 18.5 4 16 4c-1.7 0-2.6.9-4 .9S9.7 4 8 4z"/>',
+    scissors: '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7 18 4M15.7 15.7 6 4"/>'
   };
-  const ACCOUNT_ICONS = ['wallet', 'card', 'cash', 'coins', 'safe', 'bank', 'briefcase', 'key', 'home', 'car', 'plane', 'gift', 'star', 'tag', 'globe', 'phone'];
-  const CATEGORY_ICONS = ['cart', 'coffee', 'utensils', 'bus', 'car', 'fuel', 'plane', 'home', 'key', 'bolt', 'bulb', 'drop', 'wifi', 'phone',
-    'repeat', 'doc', 'receipt', 'percent', 'medical', 'pill', 'heart', 'users', 'gift', 'bag', 'shirt', 'sofa', 'dice', 'gamepad', 'mountain',
-    'dumbbell', 'ticket', 'film', 'music', 'book', 'cap', 'chart', 'cash', 'coins', 'briefcase', 'calc', 'star', 'tag', 'globe', 'dots'];
+  const ACCOUNT_ICONS = ['wallet', 'card', 'cash', 'coins', 'piggy', 'safe', 'bank', 'briefcase', 'euro', 'dollar', 'hryvnia', 'chart',
+    'shield', 'key', 'home', 'car', 'plane', 'suitcase', 'gift', 'star', 'tag', 'globe', 'phone', 'laptop'];
+  const CATEGORY_ICONS = ['cart', 'basket', 'coffee', 'utensils', 'pizza', 'burger', 'wine', 'bus', 'train', 'car', 'fuel', 'bike', 'plane',
+    'suitcase', 'bed', 'home', 'key', 'sofa', 'bolt', 'flame', 'drop', 'bulb', 'wifi', 'phone', 'laptop', 'tv', 'cloud', 'repeat', 'doc',
+    'receipt', 'percent', 'shield', 'medical', 'pill', 'tooth', 'scissors', 'heart', 'users', 'smile', 'paw', 'gift', 'flower', 'cake', 'bag',
+    'shirt', 'dice', 'sparkles', 'gamepad', 'ticket', 'film', 'music', 'headphones', 'camera', 'mountain', 'dumbbell', 'umbrella', 'book', 'cap',
+    'chart', 'cash', 'coins', 'piggy', 'briefcase', 'calc', 'star', 'tag', 'globe', 'dots'];
 
   /* ================= Утилиты ================= */
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -575,50 +627,93 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     return out.length ? 'Курс из настроек: ' + out.join(', ') : '';
   }
 
-  /* Иконка для счетов и категорий, созданных импортом: подбирается по словам в названии */
+  /* Иконка для счетов и категорий, созданных импортом: по словам в названии, по возможности без повторов */
   const ACC_HINTS = [
-    [/бизнес|business/i, 'briefcase'],
-    [/сбереж|копил|вклад|депозит|save|saving/i, 'safe'],
-    [/карт|card|visa|master/i, 'card'],
-    [/банк|bank/i, 'bank'],
-    [/налич|кэш|кошел|cash|wallet/i, 'wallet']
+    [/бизнес|business|фоп/i, ['briefcase']],
+    [/сбереж|копил|вклад|депозит|save|saving/i, ['piggy', 'safe', 'coins']],
+    [/карт|card|visa|master/i, ['card', 'bank']],
+    [/банк|bank/i, ['bank', 'card']],
+    [/налич|кэш|кошел|cash|wallet/i, ['wallet', 'cash', 'coins']],
+    [/инвест|брокер|invest|broker/i, ['chart']],
+    [/крипт|crypto/i, ['coins']]
   ];
+  const ACC_POOL = ['wallet', 'card', 'cash', 'coins', 'bank', 'piggy', 'safe', 'star', 'globe', 'gift', 'key', 'tag'];
+  const CUR_ICON = { EUR: 'euro', USD: 'dollar', UAH: 'hryvnia' };
   const SAVINGS_HINT = /сбереж|копил|вклад|депозит|save|saving/i;
   const CAT_HINTS = [
-    [/продукт|супермаркет|grocer|food/i, 'cart'],
-    [/кафе|ресторан|кофе|cafe|restaurant/i, 'coffee'],
-    [/транспорт|такси|метро|автобус|проезд|taxi|transport/i, 'bus'],
-    [/машин|авто|бензин|топлив|парков|fuel/i, 'car'],
-    [/аренд|квартир|жиль|ипотек|rent/i, 'key'],
-    [/комун|коммун|электр|utilit/i, 'bolt'],
-    [/связь|интернет|мобил|телефон|internet|phone/i, 'wifi'],
-    [/подписк|subscri/i, 'repeat'],
-    [/документ|паспорт/i, 'doc'],
-    [/налог|податк|tax/i, 'receipt'],
-    [/здоров|аптек|врач|медиц|лекарств|health/i, 'medical'],
-    [/образов|учёб|учеб|курс|книг|educat/i, 'cap'],
-    [/инвест|invest/i, 'chart'],
-    [/друз|friend/i, 'users'],
-    [/подар|gift/i, 'gift'],
-    [/одежд|обув|cloth/i, 'shirt'],
-    [/покупк|шопинг|shopping/i, 'bag'],
-    [/быт|хозяйств|household/i, 'sofa'],
-    [/спорт|фитнес|sport|gym/i, 'dumbbell'],
-    [/развлеч|отдых|кино|театр|концерт|entertain/i, 'ticket'],
-    [/путешеств|отпуск|поездк|travel/i, 'plane'],
-    [/переуч|корректир/i, 'calc'],
-    [/зарплат|оклад|аванс|salary/i, 'cash'],
-    [/преми|бонус|bonus/i, 'star'],
-    [/кэшбэк|кешбэк|cashback/i, 'percent'],
-    [/другое|прочее|разное|other/i, 'dots']
+    [/продукт|супермаркет|grocer/i, ['cart', 'basket']],
+    [/кафе|ресторан|кофе|cafe|restaurant|coffee/i, ['coffee', 'utensils']],
+    [/еда|обед|ужин|food|lunch/i, ['utensils', 'pizza']],
+    [/пицц|pizza/i, ['pizza']],
+    [/фастфуд|бургер|burger|fast ?food/i, ['burger']],
+    [/(^|[^а-яё])бар([^а-яё]|$)|алкогол|вино|пиво|wine|beer|alcohol/i, ['wine']],
+    [/такси|taxi/i, ['car']],
+    [/поезд|электрич|train/i, ['train']],
+    [/велосип|самокат|bike|scooter/i, ['bike']],
+    [/транспорт|метро|автобус|проезд|transport|metro/i, ['bus', 'train']],
+    [/машин|авто|бензин|топлив|парков|\bcar\b|fuel|parking/i, ['car', 'fuel']],
+    [/путешеств|отпуск|поездк|перел[её]т|travel|trip|flight/i, ['plane', 'suitcase']],
+    [/отел|гостиниц|hotel/i, ['bed']],
+    [/аренд|квартир|жиль|ипотек|rent|mortgage/i, ['key', 'home']],
+    [/комун|коммун|электр|utilit/i, ['bolt', 'bulb']],
+    [/(^|[^а-яё])газ|отоплен|heating/i, ['flame']],
+    [/вода|water/i, ['drop']],
+    [/связь|интернет|мобил|телефон|internet|mobile|phone/i, ['wifi', 'phone']],
+    [/подписк|стрим|subscri|stream/i, ['repeat', 'cloud', 'tv']],
+    [/техник|электрон|гаджет|компьют|tech|gadget|computer/i, ['laptop']],
+    [/документ|паспорт|виз[аы]|document/i, ['doc']],
+    [/налог|податк|tax/i, ['receipt', 'percent']],
+    [/страхов|insur/i, ['shield', 'umbrella']],
+    [/стомат|зуб|dent/i, ['tooth']],
+    [/здоров|аптек|врач|медиц|лекарств|health|pharm|doctor/i, ['medical', 'pill']],
+    [/красот|салон|стрижк|парикмах|космет|beauty|barber|hair/i, ['scissors']],
+    [/спорт|фитнес|трениров|sport|gym|fitness/i, ['dumbbell']],
+    [/активн|поход|туризм|hiking/i, ['mountain']],
+    [/развлеч|отдых|кино|театр|концерт|entertain|cinema/i, ['ticket', 'film']],
+    [/игр|game/i, ['gamepad', 'dice']],
+    [/музык|music/i, ['music', 'headphones']],
+    [/фото|photo|camera/i, ['camera']],
+    [/образов|уч[её]б|курс|школ|educat|school|course/i, ['cap', 'book']],
+    [/книг|book/i, ['book']],
+    [/инвест|акци|брокер|invest|stock/i, ['chart']],
+    [/друз|friend/i, ['users']],
+    [/девушк|любов|свидан|отношен|dating|love/i, ['heart']],
+    [/сем[ьей]|дет[иея]|ребён|ребен|kids|family|baby/i, ['smile', 'users']],
+    [/животн|питом|кошк|собак|pet/i, ['paw']],
+    [/подар|gift/i, ['gift']],
+    [/цвет[оы]|flower/i, ['flower']],
+    [/праздн|рожден|birthday|party/i, ['cake', 'sparkles']],
+    [/одежд|обув|cloth|shoes/i, ['shirt']],
+    [/покупк|шопинг|shopping/i, ['bag']],
+    [/быт|хозяйств|household/i, ['sofa']],
+    [/ремонт|repair/i, ['home']],
+    [/дурост|прихот|импульс|спонтан|whim/i, ['sparkles', 'dice']],
+    [/переуч|корректир|adjust/i, ['calc']],
+    [/зарплат|оклад|аванс|salary|wage/i, ['cash', 'briefcase']],
+    [/преми|бонус|bonus/i, ['star']],
+    [/кэшб[еэ]к|кешб[еэ]к|cashback|процент|interest/i, ['percent', 'coins']],
+    [/долг|кредит|займ|loan|debt/i, ['coins']],
+    [/другое|прочее|разное|other|misc/i, ['dots']]
   ];
-  const hintIcon = (hints, name, fallback) => { const h = hints.find((x) => x[0].test(name)); return h ? h[1] : fallback; };
+  const CAT_POOL = ['tag', 'star', 'sparkles', 'smile', 'globe', 'gift', 'flower', 'ticket', 'music', 'camera', 'umbrella', 'cloud', 'book', 'heart', 'calc', 'dots'];
+  // Подходящая по смыслу и ещё не занятая иконка; если по смыслу ничего нет — первая свободная из запасного списка
+  function pickIcon(hints, name, used, pool, extra) {
+    const cands = [];
+    hints.forEach((h) => { if (h[0].test(name)) cands.push.apply(cands, h[1]); });
+    if (extra) cands.push(extra);
+    const free = cands.find((i) => !used.has(i));
+    if (free) return free;
+    return cands[0] || pool.find((i) => !used.has(i)) || pool[0];
+  }
 
   /* ================= Данные и хранение ================= */
   function emptyState() {
     return {
       accounts: [], categories: [], transactions: [], debts: [],
-      settings: { rates: { UAH: DEFAULT_RATES.UAH, USD: DEFAULT_RATES.USD }, lastBackup: null, lastAccountId: null }
+      settings: {
+        rates: { UAH: DEFAULT_RATES.UAH, USD: DEFAULT_RATES.USD }, lastBackup: null, lastAccountId: null,
+        ratesAuto: true, ratesUpdatedAt: null, ratesSource: null
+      }
     };
   }
   let state = emptyState();
@@ -635,7 +730,14 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     const r = st.rates && typeof st.rates === 'object' ? st.rates : {};
     s.settings.rates.UAH = parseRate(r.UAH) || DEFAULT_RATES.UAH;
     s.settings.rates.USD = parseRate(r.USD) || DEFAULT_RATES.USD;
+    s.settings.ratesAuto = st.ratesAuto !== false;
+    s.settings.ratesUpdatedAt = typeof st.ratesUpdatedAt === 'number' && st.ratesUpdatedAt > 0 ? st.ratesUpdatedAt : null;
+    s.settings.ratesSource = typeof st.ratesSource === 'string' ? st.ratesSource.slice(0, 40) : null;
     s.debts.forEach((d) => { if (!Array.isArray(d.payments)) d.payments = []; });
+    // Цвета из версии 1.0.0 переводятся в новую мягкую палитру
+    const recolor = (x) => { const m = OLD_COLORS.get(String(x.color || '').toLowerCase()); if (m) x.color = m; };
+    s.accounts.forEach(recolor);
+    s.categories.forEach(recolor);
     return s;
   }
 
@@ -747,7 +849,8 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   }
   function nextColor(list) {
     const used = new Set(list.map((x) => x.color));
-    return PALETTE.find((c) => !used.has(c)) || PALETTE[list.length % PALETTE.length];
+    const free = ASSIGN_ORDER.map((i) => PALETTE[i]).find((c) => !used.has(c));
+    return free || PALETTE[ASSIGN_ORDER[list.length % ASSIGN_ORDER.length]];
   }
   const nextOrder = (list) => list.reduce((m, x) => Math.max(m, x.order || 0), -1) + 1;
   const hasData = () => state.transactions.length > 0 || state.debts.length > 0;
@@ -766,7 +869,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   function commit() { D = null; save(); render(); }
 
   /* ================= Состояние интерфейса ================= */
-  const ui = { tab: 'accounts', accSeg: 'accounts', month: curMonth(), catMode: 'expense', closedOpen: false };
+  const ui = { tab: 'accounts', accSeg: 'accounts', month: curMonth(), catMode: 'expense', catEdit: false, closedOpen: false };
   function saveUi() { try { localStorage.setItem(LS_UI, JSON.stringify({ tab: ui.tab, accSeg: ui.accSeg })); } catch (e) { /* не критично */ } }
   function loadUi() {
     try { const v = JSON.parse(localStorage.getItem(LS_UI) || '{}'); if (v && typeof v === 'object') { ui.tab = v.tab; ui.accSeg = v.accSeg; } } catch (e) { /* не критично */ }
@@ -884,6 +987,10 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     let right = '';
     if (ui.tab === 'accounts') {
       right = '<button class="icon-btn" data-action="add" aria-label="' + (ui.accSeg === 'debts' ? 'Добавить долг' : 'Добавить счёт') + '">' + svgIcon('plus') + '</button>';
+    } else if (ui.tab === 'categories') {
+      right = ui.catEdit
+        ? '<button class="tb-text" data-action="cat-edit">Готово</button>'
+        : '<button class="icon-btn" data-action="cat-edit" aria-label="Изменить категории">' + svgIcon('pencil') + '</button>';
     } else if (ui.tab === 'transactions') {
       right = '<button class="icon-btn" data-action="search" aria-label="Поиск">' + svgIcon('search') + '</button>';
     }
@@ -997,33 +1104,39 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   function renderCategoriesView() {
     const el = $('#view-categories');
     const type = ui.catMode;
+    const edit = ui.catEdit;
     const st = monthStats(ui.month);
     const sums = st[type];
     const items = state.categories.filter((c) => c.type === type).sort(byOrder).map((c) => ({ c, sum: sums.get(c.id) || 0 }));
     const uncat = sums.get(null) || 0;
-    if (uncat) items.push({ c: UNCAT, sum: uncat });
+    if (uncat && !edit) items.push({ c: UNCAT, sum: uncat });
     const total = type === 'expense' ? st.totalExpense : st.totalIncome;
     const other = type === 'expense' ? st.totalIncome : st.totalExpense;
     const segs = items.filter((i) => i.sum > 0).sort((a, b) => b.sum - a.sum).map((i) => ({ v: i.sum, color: safeColor(i.c.color) }));
     const isExp = type === 'expense';
-    el.innerHTML = '<div class="cat-grid">'
+    el.innerHTML = '<div class="cat-grid' + (edit ? ' editing' : '') + '">'
       + '<div class="ring-cell"><div class="ring">' + ringSvg(segs)
       + '<button class="ring-center" data-action="cat-mode" aria-label="Переключить: расходы или доходы">'
       + '<span class="rc-label">' + (isExp ? 'Расходы' : 'Доходы') + '</span>'
       + '<span class="rc-main ' + (isExp ? 'neg' : 'pos') + (fmtNum(total).length > 8 ? ' long' : '') + '">' + money(total, 'EUR') + '</span>'
       + '<span class="rc-sub ' + (isExp ? 'pos' : 'neg') + '">' + money(other, 'EUR') + '</span>'
       + '</button></div></div>'
-      + items.map(catCell).join('')
-      + '<button class="cat cat-add" data-action="cat-add"><span class="cat-name">Добавить</span><span class="cat-circle">' + svgIcon('plus') + '</span><span class="cat-sum">категорию</span></button>'
+      + items.map((it) => catCell(it, edit)).join('')
+      + (edit ? '<button class="cat cat-add" data-action="cat-add"><span class="cat-name"><span>Новая категория</span></span>'
+        + '<span class="cat-circle">' + svgIcon('plus') + '</span><span class="cat-sum">&nbsp;</span></button>' : '')
       + '</div>'
-      + '<p class="hint">Нажмите на категорию, чтобы записать ' + (isExp ? 'трату' : 'доход') + '. Удерживайте — чтобы изменить или удалить. '
-      + 'Нажмите на центр круга, чтобы показать ' + (isExp ? 'доходы' : 'расходы') + '.</p>';
+      + '<p class="hint">' + (edit
+        ? 'Нажмите на категорию, чтобы изменить или удалить её. Удерживайте и перетащите, чтобы поменять порядок. Центр круга переключает расходы и доходы.'
+        : 'Нажмите на категорию, чтобы записать ' + (isExp ? 'трату' : 'доход') + '. Карандаш вверху — добавить, изменить или переставить категории. '
+          + 'Центр круга показывает ' + (isExp ? 'доходы' : 'расходы') + '.') + '</p>';
   }
-  function catCell(it) {
+  function catCell(it, edit) {
     const c = it.c;
-    return '<button class="cat' + (it.sum ? '' : ' zero') + '" data-action="cat" data-id="' + esc(c.id || '') + '"' + (c.id ? ' data-longpress="cat"' : '') + '>'
-      + '<span class="cat-name">' + esc(c.name) + '</span>'
-      + '<span class="cat-circle" style="background:' + safeColor(c.color) + '">' + svgIcon(c.icon) + '</span>'
+    const attrs = edit ? ' data-action="cat-open" data-reorder="1"' : ' data-action="cat"' + (c.id ? ' data-longpress="cat"' : '');
+    return '<button class="cat' + (!edit && !it.sum ? ' zero' : '') + '"' + attrs + ' data-id="' + esc(c.id || '') + '">'
+      + '<span class="cat-name"><span>' + esc(c.name) + '</span></span>'
+      + '<span class="cat-circle" style="background:' + safeColor(c.color) + '">' + svgIcon(c.icon)
+      + (edit ? '<span class="edit-badge">' + svgIcon('pencil') + '</span>' : '') + '</span>'
       + '<span class="cat-sum">' + money(it.sum, 'EUR') + '</span></button>';
   }
 
@@ -1165,7 +1278,6 @@ button.list-row:active, label.list-row:active { background: var(--press); }
         html += '<button type="button" class="' + (f.categoryId ? '' : 'on') + '" data-f="cat" data-v=""><span class="cat-circle" style="background:' + UNCAT.color + '">'
           + svgIcon(UNCAT.icon) + '</span><span class="cp-name">' + UNCAT.name + '</span></button>';
       }
-      html += '<button type="button" data-f="new-cat"><span class="cat-circle add">' + svgIcon('plus') + '</span><span class="cp-name">Новая</span></button>';
       return '<div class="cpick">' + html + '</div><div class="ferr" data-k="catErr" hidden></div>';
     }
     function renderType() {
@@ -1244,9 +1356,6 @@ button.list-row:active, label.list-row:active { background: var(--press); }
           f.categoryId = v || null;
           $$('[data-f="cat"]', B).forEach((x) => x.classList.toggle('on', x === b));
           clearErr(B, 'catErr');
-          break;
-        case 'new-cat':
-          openCategoryForm({ type: f.type, onSaved: (c) => { f.categoryId = c.id; renderTarget(); } });
           break;
         case 'delete':
           deleteTx();
@@ -1493,16 +1602,6 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     if (formSheet) formSheet.close();
     toast('Категория удалена');
   }
-  async function openCategoryActions(id) {
-    const c = derived().catById.get(id);
-    if (!c) return;
-    const v = await actionSheet(c.name, c.type === 'expense' ? 'Категория расходов' : 'Категория доходов', [
-      { label: 'Изменить', value: 'edit', icon: 'pencil' },
-      { label: 'Удалить', value: 'del', icon: 'trash', danger: true }
-    ]);
-    if (v === 'edit') openCategoryForm({ cat: c });
-    else if (v === 'del') deleteCategory(c);
-  }
 
   /* ---------- Долги ---------- */
   function openDebtForm(debt) {
@@ -1709,18 +1808,20 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     const body = '<div class="sect"><div class="flabel">Курсы валют</div><div class="list">'
       + '<label class="list-row noico"><span class="lr-main">1 EUR =</span><input class="input rate" data-k="rate-UAH" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="' + fmtRate(s.rates.UAH) + '" aria-label="Гривен за 1 евро"><span class="rate-cur">UAH</span></label>'
       + '<label class="list-row noico"><span class="lr-main">1 USD =</span><input class="input rate" data-k="rate-USD" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="' + fmtRate(s.rates.USD) + '" aria-label="Евро за 1 доллар"><span class="rate-cur">EUR</span></label>'
-      + '</div><p class="fhint">Курсы задаются вручную. По ним считаются итоги по счетам и долгам в EUR и подсказка эквивалента в новой операции. Уже записанные операции не пересчитываются.</p></div>'
+      + '<button type="button" class="list-row noico" data-f="rates-auto"><span class="lr-main">Обновлять автоматически<span class="lr-sub">Раз в неделю, официальный курс НБУ</span></span><span class="switch" data-k="ratesSwitch" role="switch"></span></button>'
+      + '<button type="button" class="list-row noico" data-f="rates-now"><span class="lr-main"><span style="color:var(--accent)">Обновить сейчас</span><span class="lr-sub" data-k="ratesStatus"></span></span></button>'
+      + '</div><p class="fhint">По курсам считаются итоги по счетам и долгам в EUR и подсказка эквивалента в новой операции. Уже записанные операции не пересчитываются. Курс можно поправить вручную — при автообновлении он заменится при следующем обновлении.</p></div>'
       + '<div class="sect"><div class="flabel">Резервная копия</div><div class="list">'
       + '<button type="button" class="list-row" data-f="backup"><span class="ico sm" style="background:var(--accent)">' + svgIcon('upload') + '</span><span class="lr-main">Сохранить копию<span class="lr-sub" data-k="lastBackup"></span></span></button>'
-      + '<label class="list-row"><input type="file" class="vh" data-file="restore" accept=".json,application/json"><span class="ico sm" style="background:#7b8496">' + svgIcon('download') + '</span><span class="lr-main">Восстановить из копии<span class="lr-sub">Заменит все данные на этом устройстве</span></span></label>'
+      + '<label class="list-row"><input type="file" class="vh" data-file="restore" accept=".json,application/json"><span class="ico sm" style="background:#919bac">' + svgIcon('download') + '</span><span class="lr-main">Восстановить из копии<span class="lr-sub">Заменит все данные на этом устройстве</span></span></label>'
       + '</div><p class="fhint">Копия — один JSON-файл со всеми данными. В меню «Поделиться» выберите «Сохранить в Файлы» → iCloud Drive.</p></div>'
       + '<div class="sect"><div class="flabel">Импорт</div><div class="list">'
-      + '<label class="list-row"><input type="file" class="vh" data-file="csv" accept=".csv,text/csv"><span class="ico sm" style="background:#3dbb6e">' + svgIcon('fileIn') + '</span><span class="lr-main">Импорт из 2wallet (CSV)<span class="lr-sub">Повторный импорт не создаёт дубликатов</span></span></label>'
+      + '<label class="list-row"><input type="file" class="vh" data-file="csv" accept=".csv,text/csv"><span class="ico sm" style="background:#74b47c">' + svgIcon('fileIn') + '</span><span class="lr-main">Импорт из 2wallet (CSV)<span class="lr-sub">Повторный импорт не создаёт дубликатов</span></span></label>'
       + '</div></div>'
       + '<div class="sect"><div class="flabel">Данные</div><div class="list">'
       + '<div class="list-row noico"><span class="lr-main">На этом устройстве<span class="lr-sub" data-k="counts"></span></span></div>'
       + '<button type="button" class="list-row danger" data-f="wipe"><span class="ico sm" style="background:var(--red)">' + svgIcon('trash') + '</span><span class="lr-main">Удалить все данные</span></button>'
-      + '</div><p class="fhint">Данные хранятся только на этом устройстве и никуда не отправляются.</p></div>'
+      + '</div><p class="fhint">Данные хранятся только на этом устройстве и никуда не отправляются. В интернет приложение обращается только за курсом валют.</p></div>'
       + '<p class="ver">Учёт денег · версия ' + APP_VERSION + '</p>';
     const sheet = openSheet({ title: 'Настройки', body, cancel: 'Готово' });
     const B = sheet.body;
@@ -1734,6 +1835,12 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       const visAcc = state.accounts.filter((a) => a.group !== 'hidden').length;
       q('counts').textContent = 'Счетов: ' + visAcc + ', категорий: ' + state.categories.length + ', операций: ' + state.transactions.length + ', долгов: ' + state.debts.length;
       ['UAH', 'USD'].forEach((c) => { const inp = q('rate-' + c); if (document.activeElement !== inp) inp.value = fmtRate(state.settings.rates[c]); });
+      const sw = q('ratesSwitch');
+      sw.classList.toggle('on', state.settings.ratesAuto);
+      sw.setAttribute('aria-checked', String(state.settings.ratesAuto));
+      const ru = state.settings.ratesUpdatedAt;
+      q('ratesStatus').textContent = ratesBusy ? 'Обновляю…'
+        : ru ? 'Обновлено ' + fmtDateTime(ru) + (state.settings.ratesSource ? ' · ' + state.settings.ratesSource : '') : 'Курс ещё не обновлялся';
     }
     sheet.refresh = refresh;
     refresh();
@@ -1753,7 +1860,72 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       if (!b) return;
       if (b.dataset.f === 'backup') doBackup();
       else if (b.dataset.f === 'wipe') wipeAll();
+      else if (b.dataset.f === 'rates-now') updateRates(true);
+      else if (b.dataset.f === 'rates-auto') {
+        state.settings.ratesAuto = !state.settings.ratesAuto;
+        commit();
+        maybeAutoUpdateRates();
+      }
     });
+  }
+
+  /* ================= Курсы валют: раз в неделю с открытых источников ================= */
+  // НБУ — официальный курс гривны; если недоступен — открытый currency-api (jsDelivr)
+  const RATE_SOURCES = [
+    {
+      name: 'НБУ', url: 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json',
+      parse: (d) => {
+        const m = {};
+        if (Array.isArray(d)) d.forEach((x) => { if (x && x.cc) m[x.cc] = +x.rate; });
+        return m.EUR && m.USD ? { UAH: m.EUR, USD: m.USD / m.EUR } : null;
+      }
+    },
+    {
+      name: 'currency-api', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
+      parse: (d) => (d && d.eur && +d.eur.uah && +d.eur.usd ? { UAH: +d.eur.uah, USD: 1 / +d.eur.usd } : null)
+    }
+  ];
+  let ratesBusy = false;
+  async function fetchRates() {
+    for (const src of RATE_SOURCES) {
+      let timer = 0;
+      try {
+        const ctrl = window.AbortController ? new AbortController() : null;
+        if (ctrl) timer = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(src.url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl ? ctrl.signal : undefined });
+        if (!res.ok) continue;
+        const r = src.parse(await res.json());
+        if (r && r.UAH > 1 && r.UAH < 1000 && r.USD > 0.1 && r.USD < 10) {
+          return { UAH: Math.round(r.UAH * 100) / 100, USD: Math.round(r.USD * 10000) / 10000, source: src.name };
+        }
+      } catch (e) { /* пробуем следующий источник */ } finally { clearTimeout(timer); }
+    }
+    return null;
+  }
+  async function updateRates(manual) {
+    if (ratesBusy) return;
+    ratesBusy = true;
+    render();
+    let r = null;
+    try { r = await fetchRates(); } finally { ratesBusy = false; }
+    if (!r) {
+      render();
+      if (manual) toast('Не удалось получить курс. Проверьте интернет.');
+      return;
+    }
+    const s = state.settings;
+    s.rates.UAH = r.UAH;
+    s.rates.USD = r.USD;
+    s.ratesUpdatedAt = Date.now();
+    s.ratesSource = r.source;
+    commit();
+    toast('Курс обновлён: 1 EUR = ' + fmtRate(r.UAH) + ' UAH, 1 USD = ' + fmtRate(r.USD) + ' EUR');
+  }
+  function maybeAutoUpdateRates() {
+    const s = state.settings;
+    if (!s.ratesAuto || navigator.onLine === false) return;
+    if (s.ratesUpdatedAt && Date.now() - s.ratesUpdatedAt < 7 * DAY) return;
+    updateRates(false);
   }
 
   /* ================= Резервная копия ================= */
@@ -1868,12 +2040,13 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   }
   // Новый счёт из импорта: начальный остаток 0, его можно поправить в настройках счёта
   function createAccount(name, currency, res) {
+    const used = new Set(state.accounts.map((x) => x.icon));
     const a = {
       id: uid(), name, currency,
       group: SAVINGS_HINT.test(name) ? 'savings' : 'accounts',
       initial: 0,
       color: nextColor(state.accounts),
-      icon: hintIcon(ACC_HINTS, name, 'wallet'),
+      icon: pickIcon(ACC_HINTS, name, used, ACC_POOL, CUR_ICON[currency]),
       order: nextOrder(state.accounts),
       importName: name
     };
@@ -1887,10 +2060,11 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     return list.find((c) => c.importName && norm(c.importName) === n) || list.find((c) => norm(c.name) === n) || null;
   }
   function createCategory(name, type, res) {
+    const same = state.categories.filter((x) => x.type === type);
     const c = {
       id: uid(), name, type,
-      color: nextColor(state.categories.filter((x) => x.type === type)),
-      icon: hintIcon(CAT_HINTS, name, 'tag'),
+      color: nextColor(same),
+      icon: pickIcon(CAT_HINTS, name, new Set(same.map((x) => x.icon)), CAT_POOL),
       order: nextOrder(state.categories),
       importName: name
     };
@@ -1999,6 +2173,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   function setTab(t) {
     if (ui.tab === t) { const v = $('#view-' + t); if (v) v.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     ui.tab = t;
+    ui.catEdit = false;
     saveUi();
     render();
   }
@@ -2021,6 +2196,8 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       openTxForm({ type: c ? c.type : ui.catMode, categoryId: c ? c.id : null });
     },
     'cat-add': () => openCategoryForm({ type: ui.catMode }),
+    'cat-edit': () => { ui.catEdit = !ui.catEdit; render(); },
+    'cat-open': (el) => { const c = derived().catById.get(el.dataset.id); if (c) openCategoryForm({ cat: c }); },
     'cat-mode': () => { ui.catMode = ui.catMode === 'expense' ? 'income' : 'expense'; render(); },
     tx: (el) => { const t = state.transactions.find((x) => x.id === el.dataset.id); if (t) openTxForm({ tx: t }); },
     'new-tx': () => openTxForm({})
@@ -2032,7 +2209,8 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   function cancelLp() { if (lp) { clearTimeout(lp.timer); lp.el.classList.remove('pressing'); lp = null; } }
   function fireLongPress(el) {
     swallowClick = true;
-    if (el.dataset.longpress === 'cat' && el.dataset.id) openCategoryActions(el.dataset.id);
+    const c = el.dataset.longpress === 'cat' && el.dataset.id ? derived().catById.get(el.dataset.id) : null;
+    if (c) openCategoryForm({ cat: c });
   }
   document.addEventListener('pointerdown', (e) => {
     swallowClick = false;
@@ -2063,6 +2241,85 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     const fn = ACTIONS[el.dataset.action];
     if (fn) fn(el, e);
   });
+  // Перестановка категорий в режиме правки: удержать и перетащить
+  let drag = null;
+  function dragCleanup() {
+    if (!drag) return;
+    clearTimeout(drag.timer);
+    cancelAnimationFrame(drag.raf);
+    if (drag.ghost) drag.ghost.remove();
+    drag.el.classList.remove('drag-src');
+    drag = null;
+  }
+  function dragAutoScroll() {
+    if (!drag || !drag.active) return;
+    const view = $('#view-categories');
+    const r = view.getBoundingClientRect();
+    const edge = 70;
+    if (drag.y < r.top + edge) view.scrollTop -= Math.ceil((r.top + edge - drag.y) / 6);
+    else if (drag.y > r.bottom - edge) view.scrollTop += Math.ceil((drag.y - (r.bottom - edge)) / 6);
+    drag.raf = requestAnimationFrame(dragAutoScroll);
+  }
+  function dragStart() {
+    if (!drag) return;
+    const r = drag.el.getBoundingClientRect();
+    const g = drag.el.cloneNode(true);
+    g.className = 'cat drag-ghost';
+    g.removeAttribute('data-action');
+    g.removeAttribute('data-reorder');
+    g.style.width = r.width + 'px';
+    g.style.left = drag.x + 'px';
+    g.style.top = drag.y + 'px';
+    document.body.appendChild(g);
+    drag.ghost = g;
+    drag.active = true;
+    drag.before = $$('.cat[data-reorder]', drag.el.parentNode).map((x) => x.dataset.id).join(',');
+    drag.el.classList.add('drag-src');
+    swallowClick = true;
+    dragAutoScroll();
+  }
+  function dragFinish() {
+    if (!drag) return;
+    const active = drag.active;
+    const parent = drag.el.parentNode;
+    const before = drag.before;
+    dragCleanup();
+    if (!active || !parent) return;
+    setTimeout(() => { swallowClick = false; }, 400);
+    const ids = $$('.cat[data-reorder]', parent).map((x) => x.dataset.id);
+    if (ids.join(',') === before) return;
+    const byId = derived().catById;
+    ids.forEach((id, i) => { const c = byId.get(id); if (c) c.order = i; });
+    commit();
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('.cat[data-reorder]');
+    if (!el || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dragCleanup();
+    drag = { el, x: e.clientX, y: e.clientY, pointerId: e.pointerId, active: false, ghost: null, raf: 0, timer: 0, before: '' };
+    drag.timer = setTimeout(dragStart, 220);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) dragCleanup();
+      return;
+    }
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    drag.ghost.style.left = drag.x + 'px';
+    drag.ghost.style.top = drag.y + 'px';
+    const over = document.elementFromPoint(drag.x, drag.y);
+    const target = over && over.closest('.cat[data-reorder]');
+    if (target && target !== drag.el && target.parentNode === drag.el.parentNode) {
+      const cells = $$('.cat[data-reorder]', drag.el.parentNode);
+      if (cells.indexOf(drag.el) < cells.indexOf(target)) target.after(drag.el); else target.before(drag.el);
+    }
+  });
+  document.addEventListener('pointerup', dragFinish);
+  document.addEventListener('pointercancel', dragFinish);
+  document.addEventListener('touchmove', (e) => { if (drag && drag.active) e.preventDefault(); }, { passive: false });
+
   document.addEventListener('change', (e) => {
     const k = e.target && e.target.dataset ? e.target.dataset.file : null;
     if (!k) return;
@@ -2120,7 +2377,11 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     } catch (e) { /* не поддерживается */ }
     render();
     registerSW();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { D = null; render(); } });
+    maybeAutoUpdateRates();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') { D = null; render(); maybeAutoUpdateRates(); }
+    });
+    window.addEventListener('online', maybeAutoUpdateRates);
   }
   init();
 })();
