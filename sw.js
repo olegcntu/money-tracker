@@ -1,8 +1,12 @@
-/* Service worker «Учёт денег»: кэширует файлы приложения, чтобы оно открывалось без интернета.
-   Стратегия: сразу отдаём файл из кэша, а в фоне обновляем кэш из сети (новая версия — при следующем запуске).
-   Данные пользователя здесь не хранятся и никуда не отправляются. */
-const CACHE = 'uchet-deneg-v7';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
+/* Service worker: caches the app shell so the app opens without an internet connection.
+   Strategy: stale-while-revalidate. Files are served from the cache right away and refreshed
+   from the network in the background, so a new version is picked up on the next launch.
+   No user data is stored or sent here. */
+const CACHE = 'uchet-deneg-v8';
+const ASSETS = [
+  './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
+  './icon-180.png', './icon-192.png', './icon-512.png',
+];
 const INDEX_URL = new URL('./index.html', self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
@@ -21,7 +25,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Safari не принимает ответ с редиректом для навигации — пересобираем его в «чистый» ответ
+// Safari rejects redirected responses for navigations, so rebuild them as a clean response
 async function cleanResponse(res) {
   if (!res.redirected) return res;
   const body = await res.blob();
