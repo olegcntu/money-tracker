@@ -410,7 +410,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 (function () {
   /* ================= Константы ================= */
   const APP_ID = 'uchet-deneg';
-  const APP_VERSION = '1.4.1';
+  const APP_VERSION = '1.4.2';
   const BACKUP_FORMAT = 1;
   const DB_NAME = 'uchet-deneg';
   const DB_STORE = 'kv';
@@ -1266,11 +1266,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       + (edit ? '<button class="cat cat-add" data-action="cat-add"><span class="cat-name"><span>Новая категория</span></span>'
         + '<span class="cat-circle">' + svgIcon('plus') + '</span><span class="cat-sum">&nbsp;</span></button>' : '')
       + '</div>'
-      + '<p class="hint">' + (edit
-        ? 'Нажмите на категорию, чтобы изменить или удалить её. Удерживайте и перетащите, чтобы поменять порядок. Центр круга переключает расходы и доходы.'
-        : 'Нажмите на категорию, чтобы записать ' + (isExp ? 'трату' : 'доход') + '. Карандаш вверху — добавить, изменить или переставить категории. '
-          + 'Нажмите на цветной участок круга — подсветится его категория. Центр круга показывает ' + (isExp ? 'доходы' : 'расходы') + '.')
-      + (st.skipped ? ' Не учтено ' + opsWord(st.skipped) + ' по счетам, выключенным в меню ≡ → «Учитывать в итогах».' : '') + '</p>';
+      + (st.skipped && !edit ? '<p class="hint">Не учтено ' + opsWord(st.skipped) + ' по счетам, выключенным в меню ≡ → «Учитывать в итогах».</p>' : '');
   }
   function catCell(it, edit, selId) {
     const c = it.c;
