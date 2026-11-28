@@ -41,7 +41,7 @@
   --warn-bg: #fff6e3;
   --warn-text: #8a5a00;
   --scrim: rgba(10, 10, 12, .3);
-  --tint: 15%;
+  --tint: 18%;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -73,7 +73,7 @@
     --warn-bg: #2a2111;
     --warn-text: #f4c46a;
     --scrim: rgba(0, 0, 0, .6);
-    --tint: 22%;
+    --tint: 26%;
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -154,7 +154,7 @@ h1, h2, h3, p { margin: 0; }
 .acc-bal { display: block; font-size: 16px; font-weight: 600; }
 .chev { width: 16px; height: 16px; color: var(--text3); }
 /* Иконки: цветной символ на мягкой подложке того же цвета */
-.ico { --c: #8e8e93; flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 72%, #000); }
+.ico { --c: #8e8e93; flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 82%, #000); }
 .ico svg { width: 22px; height: 22px; }
 .ico.round { border-radius: 50%; }
 .ico.sm { width: 32px; height: 32px; border-radius: 10px; }
@@ -196,7 +196,7 @@ h1, h2, h3, p { margin: 0; }
 .cat.pressing { transform: scale(.95); }
 .cat-name { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 2.3em; font-size: 12px; font-weight: 500; line-height: 1.15; color: var(--text2); }
 .cat-name > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0 1px; text-align: center; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
-.cat-circle { --c: #8e8e93; position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 72%, #000); }
+.cat-circle { --c: #8e8e93; position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 82%, #000); }
 .cat-circle svg { width: 26px; height: 26px; }
 .cat-circle.lg { width: 80px; height: 80px; }
 .cat-circle.lg svg { width: 38px; height: 38px; }
@@ -360,7 +360,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 .toast { position: fixed; z-index: 300; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 24px); max-width: calc(100vw - 40px); padding: 12px 20px; border-radius: 22px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 500; text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 10px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-color-scheme: dark) {
-  .ico, .cat-circle { color: color-mix(in srgb, var(--c) 82%, #fff); }
+  .ico, .cat-circle { color: color-mix(in srgb, var(--c) 88%, #fff); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
@@ -397,7 +397,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 (function () {
   /* ================= Константы ================= */
   const APP_ID = 'uchet-deneg';
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
   const BACKUP_FORMAT = 1;
   const DB_NAME = 'uchet-deneg';
   const DB_STORE = 'kv';
@@ -411,20 +411,22 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   const MONTHS_PREP = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
   const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
-  // Мягкая палитра для счетов и категорий: приглушённые тона, белая иконка читается на каждом
+  // Палитра счетов и категорий: живые, но не кислотные тона; белая иконка читается на каждом
   const PALETTE = [
-    '#de828e', '#e59480', '#e3a86d', '#d6b15c', '#a2b86f', '#74b47c', '#65a485', '#5fb49d', '#56adb3', '#70add7', '#7c9ade', '#8e8ed7',
-    '#aa92d3', '#bc8bc6', '#c889b1', '#e396b0', '#a47c65', '#c3a179', '#919bac', '#637e9c', '#586174', '#9c639c', '#75955f', '#4d859d'
+    '#f25c70', '#f27e61', '#f19f4e', '#eeb532', '#a5cd48', '#50c75e', '#44b47c', '#34cda4', '#2ebfc9', '#45aaf0', '#5786f1', '#6868ec',
+    '#9a6ee5', '#c469d6', '#da66af', '#f4739f', '#b46c44', '#d89b52', '#8494af', '#4774a6', '#4c5a75', '#a647a6', '#699e44', '#2e85aa'
   ];
   // Порядок автоматического выбора цвета: соседние цвета заметно отличаются
   const ASSIGN_ORDER = [9, 0, 5, 2, 12, 8, 15, 3, 10, 1, 7, 13, 4, 19, 16, 11, 6, 14, 17, 23, 21, 22, 18, 20];
-  // Цвета версии 1.0.0 → ближайшие из новой палитры (переводятся при загрузке данных)
-  const OLD_COLORS = new Map([
-    ['#ef5350', '#de828e'], ['#f57c3a', '#e59480'], ['#f4b400', '#d6b15c'], ['#c0a24a', '#c3a179'], ['#9ccc3d', '#a2b86f'],
-    ['#3dbb6e', '#74b47c'], ['#26866a', '#65a485'], ['#1fb0a2', '#5fb49d'], ['#29a3e0', '#70add7'], ['#4a7bf0', '#7c9ade'],
-    ['#4c5bd4', '#8e8ed7'], ['#7a5ce6', '#aa92d3'], ['#a55ad8', '#bc8bc6'], ['#d2559f', '#c889b1'], ['#f26d94', '#e396b0'],
-    ['#b0744e', '#a47c65'], ['#d39352', '#e3a86d'], ['#7b8496', '#919bac'], ['#56698f', '#637e9c'], ['#3b4252', '#586174']
-  ]);
+  // Цвета прежних версий переводятся в текущую палитру при загрузке данных
+  const PASTEL_1_1 = [
+    '#de828e', '#e59480', '#e3a86d', '#d6b15c', '#a2b86f', '#74b47c', '#65a485', '#5fb49d', '#56adb3', '#70add7', '#7c9ade', '#8e8ed7',
+    '#aa92d3', '#bc8bc6', '#c889b1', '#e396b0', '#a47c65', '#c3a179', '#919bac', '#637e9c', '#586174', '#9c639c', '#75955f', '#4d859d'
+  ];
+  const OLD_COLORS = new Map(PASTEL_1_1.map((c, i) => [c, PALETTE[i]]));
+  [['#ef5350', 0], ['#f57c3a', 1], ['#f4b400', 3], ['#c0a24a', 17], ['#9ccc3d', 4], ['#3dbb6e', 5], ['#26866a', 6], ['#1fb0a2', 7],
+    ['#29a3e0', 9], ['#4a7bf0', 10], ['#4c5bd4', 11], ['#7a5ce6', 12], ['#a55ad8', 13], ['#d2559f', 14], ['#f26d94', 15], ['#b0744e', 16],
+    ['#d39352', 2], ['#7b8496', 18], ['#56698f', 19], ['#3b4252', 20]].forEach((p) => OLD_COLORS.set(p[0], PALETTE[p[1]]));
   const UNCAT = { id: null, name: 'Без категории', color: '#8e8e96', icon: 'question' };
   const GROUP_ORDER = { accounts: 0, savings: 1, hidden: 2 };
 
@@ -849,13 +851,24 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     state.accounts.forEach((a) => { if (a.group === group) s += toEur(bal.get(a.id) || 0, a.currency); });
     return s;
   }
+  // Счёт учитывается в сумме «Все счета» и в статистике категорий; по умолчанию — только группа «Счета»
+  const inTotal = (a) => (typeof a.inTotal === 'boolean' ? a.inTotal : a.group === 'accounts');
+  function headerTotal() {
+    const bal = derived().bal;
+    let s = 0;
+    state.accounts.forEach((a) => { if (inTotal(a)) s += toEur(bal.get(a.id) || 0, a.currency); });
+    return s;
+  }
   const visibleAccounts = () => state.accounts.filter((a) => a.group !== 'hidden').sort(accCmp);
   const debtLeft = (d) => d.amount - (d.payments || []).reduce((s, p) => s + p.amount, 0);
   function monthStats(mk) {
-    const catById = derived().catById;
-    const res = { expense: new Map(), income: new Map(), totalExpense: 0, totalIncome: 0 };
+    const dd = derived();
+    const catById = dd.catById;
+    const res = { expense: new Map(), income: new Map(), totalExpense: 0, totalIncome: 0, skipped: 0 };
     state.transactions.forEach((t) => {
       if (t.type === 'transfer' || t.date.slice(0, 7) !== mk) return;
+      const acc = dd.accById.get(t.accountId);
+      if (acc && !inTotal(acc)) { res.skipped++; return; }
       const v = t.amountEur || 0;
       const key = t.categoryId && catById.has(t.categoryId) ? t.categoryId : null;
       const m = res[t.type];
@@ -1005,7 +1018,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   }
 
   function renderTop() {
-    $('#headerTotal').innerHTML = money(groupTotal('accounts'), 'EUR', 'int');
+    $('#headerTotal').innerHTML = money(headerTotal(), 'EUR', 'int');
     $('#menuDot').hidden = !needsBackup();
     let right = '';
     if (ui.tab === 'accounts') {
@@ -1157,7 +1170,8 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       + '<p class="hint">' + (edit
         ? 'Нажмите на категорию, чтобы изменить или удалить её. Удерживайте и перетащите, чтобы поменять порядок. Центр круга переключает расходы и доходы.'
         : 'Нажмите на категорию, чтобы записать ' + (isExp ? 'трату' : 'доход') + '. Карандаш вверху — добавить, изменить или переставить категории. '
-          + 'Центр круга показывает ' + (isExp ? 'доходы' : 'расходы') + '.') + '</p>';
+          + 'Центр круга показывает ' + (isExp ? 'доходы' : 'расходы') + '.')
+      + (st.skipped ? ' Не учтено ' + opsWord(st.skipped) + ' по счетам, выключенным в меню ≡ → «Учитывать в итогах».' : '') + '</p>';
   }
   function catCell(it, edit) {
     const c = it.c;
@@ -1844,12 +1858,14 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       + '<button type="button" class="list-row noico" data-f="rates-auto"><span class="lr-main">Обновлять автоматически<span class="lr-sub">Раз в неделю, официальный курс НБУ</span></span><span class="switch" data-k="ratesSwitch" role="switch"></span></button>'
       + '<button type="button" class="list-row noico" data-f="rates-now"><span class="lr-main"><span style="color:var(--accent)">Обновить сейчас</span><span class="lr-sub" data-k="ratesStatus"></span></span></button>'
       + '</div><p class="fhint">По курсам считаются итоги по счетам и долгам в EUR и подсказка эквивалента в новой операции. Уже записанные операции не пересчитываются. Курс можно поправить вручную — при автообновлении он заменится при следующем обновлении.</p></div>'
+      + '<div class="sect"><div class="flabel">Учитывать в итогах</div><div class="list" data-k="totList"></div>'
+      + '<p class="fhint">Сумма «Все счета» вверху и статистика на вкладке «Категории» считаются только по включённым счетам. Список операций и итоги групп на вкладке «Счета» это не меняет.</p></div>'
       + '<div class="sect"><div class="flabel">Резервная копия</div><div class="list">'
       + '<button type="button" class="list-row" data-f="backup"><span class="ico sm" style="--c:var(--accent)">' + svgIcon('upload') + '</span><span class="lr-main">Сохранить копию<span class="lr-sub" data-k="lastBackup"></span></span></button>'
-      + '<label class="list-row"><input type="file" class="vh" data-file="restore" accept=".json,application/json"><span class="ico sm" style="--c:#919bac">' + svgIcon('download') + '</span><span class="lr-main">Восстановить из копии<span class="lr-sub">Заменит все данные на этом устройстве</span></span></label>'
+      + '<label class="list-row"><input type="file" class="vh" data-file="restore" accept=".json,application/json"><span class="ico sm" style="--c:#8494af">' + svgIcon('download') + '</span><span class="lr-main">Восстановить из копии<span class="lr-sub">Заменит все данные на этом устройстве</span></span></label>'
       + '</div><p class="fhint">Копия — один JSON-файл со всеми данными. В меню «Поделиться» выберите «Сохранить в Файлы» → iCloud Drive.</p></div>'
       + '<div class="sect"><div class="flabel">Импорт</div><div class="list">'
-      + '<label class="list-row"><input type="file" class="vh" data-file="csv" accept=".csv,text/csv"><span class="ico sm" style="--c:#74b47c">' + svgIcon('fileIn') + '</span><span class="lr-main">Импорт из 2wallet (CSV)<span class="lr-sub">Повторный импорт не создаёт дубликатов</span></span></label>'
+      + '<label class="list-row"><input type="file" class="vh" data-file="csv" accept=".csv,text/csv"><span class="ico sm" style="--c:#50c75e">' + svgIcon('fileIn') + '</span><span class="lr-main">Импорт из 2wallet (CSV)<span class="lr-sub">Повторный импорт не создаёт дубликатов</span></span></label>'
       + '</div></div>'
       + '<div class="sect"><div class="flabel">Данные</div><div class="list">'
       + '<div class="list-row noico"><span class="lr-main">На этом устройстве<span class="lr-sub" data-k="counts"></span></span></div>'
@@ -1868,6 +1884,13 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       const visAcc = state.accounts.filter((a) => a.group !== 'hidden').length;
       q('counts').textContent = 'Счетов: ' + visAcc + ', категорий: ' + state.categories.length + ', операций: ' + state.transactions.length + ', долгов: ' + state.debts.length;
       ['UAH', 'USD'].forEach((c) => { const inp = q('rate-' + c); if (document.activeElement !== inp) inp.value = fmtRate(state.settings.rates[c]); });
+      const GROUP_NAMES = { accounts: 'Счета', savings: 'Сбережения', hidden: 'Скрытый' };
+      const accs = state.accounts.slice().sort(accCmp);
+      q('totList').innerHTML = accs.length ? accs.map((a) => '<button type="button" class="list-row" data-f="tot" data-v="' + esc(a.id) + '">'
+        + '<span class="ico sm" style="--c:' + safeColor(a.color) + '">' + svgIcon(a.icon) + '</span>'
+        + '<span class="lr-main"><span class="ell">' + esc(a.name) + '</span><span class="lr-sub">' + (GROUP_NAMES[a.group] || '') + '</span></span>'
+        + '<span class="switch' + (inTotal(a) ? ' on' : '') + '" role="switch" aria-checked="' + inTotal(a) + '"></span></button>').join('')
+        : '<div class="list-row noico"><span class="lr-main"><span class="lr-sub">Счетов пока нет</span></span></div>';
       const sw = q('ratesSwitch');
       sw.classList.toggle('on', state.settings.ratesAuto);
       sw.setAttribute('aria-checked', String(state.settings.ratesAuto));
@@ -1894,6 +1917,10 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       if (b.dataset.f === 'backup') doBackup();
       else if (b.dataset.f === 'wipe') wipeAll();
       else if (b.dataset.f === 'rates-now') updateRates(true);
+      else if (b.dataset.f === 'tot') {
+        const a = derived().accById.get(b.dataset.v);
+        if (a) { a.inTotal = !inTotal(a); commit(); }
+      }
       else if (b.dataset.f === 'rates-auto') {
         state.settings.ratesAuto = !state.settings.ratesAuto;
         commit();
