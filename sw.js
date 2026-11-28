@@ -1,7 +1,7 @@
 /* Service worker «Учёт денег»: кэширует файлы приложения, чтобы оно открывалось без интернета.
    Стратегия: сразу отдаём файл из кэша, а в фоне обновляем кэш из сети (новая версия — при следующем запуске).
    Данные пользователя здесь не хранятся и никуда не отправляются. */
-const CACHE = 'uchet-deneg-v4';
+const CACHE = 'uchet-deneg-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const INDEX_URL = new URL('./index.html', self.registration.scope).href;
 
