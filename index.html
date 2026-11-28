@@ -41,7 +41,7 @@
   --warn-bg: #fff6e3;
   --warn-text: #8a5a00;
   --scrim: rgba(10, 10, 12, .3);
-  --tint: 18%;
+  --tint: 20%;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -73,7 +73,7 @@
     --warn-bg: #2a2111;
     --warn-text: #f4c46a;
     --scrim: rgba(0, 0, 0, .6);
-    --tint: 26%;
+    --tint: 28%;
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -156,7 +156,7 @@ h1, h2, h3, p { margin: 0; }
 .acc-bal { display: block; font-size: 16px; font-weight: 600; }
 .chev { width: 16px; height: 16px; color: var(--text3); }
 /* Иконки: цветной символ на мягкой подложке того же цвета */
-.ico { --c: #8e8e93; flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 82%, #000); }
+.ico { --c: #8e8e93; flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 90%, #000); box-shadow: inset 0 0 0 1.5px var(--c); }
 .ico svg { width: 22px; height: 22px; }
 .ico.round { border-radius: 50%; }
 .ico.sm { width: 32px; height: 32px; border-radius: 10px; }
@@ -200,14 +200,14 @@ h1, h2, h3, p { margin: 0; }
 .cat.pressing { transform: scale(.95); }
 .cat-name { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 2.3em; font-size: 12px; font-weight: 500; line-height: 1.15; color: var(--text2); }
 .cat-name > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0 1px; text-align: center; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
-.cat-circle { --c: #8e8e93; position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 82%, #000); }
+.cat-circle { --c: #8e8e93; position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) var(--tint), transparent); color: color-mix(in srgb, var(--c) 90%, #000); box-shadow: inset 0 0 0 2px var(--c); }
 .cat-circle svg { width: 26px; height: 26px; }
 .cat-circle.lg { width: 80px; height: 80px; }
 .cat-circle.lg svg { width: 38px; height: 38px; }
 .cat-sum { max-width: 100%; font-size: 13px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .cat-sum .cur { color: var(--text2); opacity: 1; }
 .cat.zero { opacity: .35; }
-.cat-add .cat-circle, .cat-circle.add { background: transparent; border: 1.5px dashed var(--text3); color: var(--text2); }
+.cat-add .cat-circle, .cat-circle.add { background: transparent; border: 1.5px dashed var(--text3); color: var(--text2); box-shadow: none; }
 .edit-badge { position: absolute; top: -3px; right: -3px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--bg); }
 .cat-circle .edit-badge svg { width: 11px; height: 11px; stroke-width: 2.4; }
 .cat.drag-src { opacity: .15; }
@@ -221,6 +221,11 @@ h1, h2, h3, p { margin: 0; }
 .rc-main, .rc-main.neg, .rc-main.pos { font-size: 22px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; color: var(--text); font-variant-numeric: tabular-nums; }
 .rc-main.long { font-size: 17px; }
 .rc-main .cur { font-size: .55em; color: var(--text2); opacity: 1; }
+.rc-name { max-width: 100%; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .02em; text-transform: none; font-size: 13px; color: var(--text); }
+.ring { cursor: pointer; }
+.cat-grid.has-sel .cat:not(.sel) { opacity: .28; }
+.cat.sel .cat-circle { transform: scale(1.08); }
+.cat-circle { transition: transform .15s ease; }
 .rc-sub { font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hint { margin: 12px 28px 0; text-align: center; font-size: 12px; line-height: 1.45; color: var(--text2); opacity: .8; }
 
@@ -301,7 +306,7 @@ input[type=date].input::-webkit-date-and-time-value { text-align: left; }
 .chip .ico.sm svg { width: 17px; height: 17px; }
 .chip-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip.on { background: var(--accent); color: var(--on-accent); }
-.chip.on .ico { background: color-mix(in srgb, var(--on-accent) 16%, transparent); color: var(--on-accent); }
+.chip.on .ico { background: color-mix(in srgb, var(--on-accent) 16%, transparent); color: var(--on-accent); box-shadow: none; }
 .cpick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .cpick button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 2px; border: 1.5px solid transparent; border-radius: 16px; }
 .cpick button.on { border-color: var(--text); }
@@ -368,7 +373,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 .toast { position: fixed; z-index: 300; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 24px); max-width: calc(100vw - 40px); padding: 12px 20px; border-radius: 22px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 500; text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, 10px); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-color-scheme: dark) {
-  .ico, .cat-circle { color: color-mix(in srgb, var(--c) 88%, #fff); }
+  .ico, .cat-circle { color: var(--c); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
@@ -405,7 +410,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
 (function () {
   /* ================= Константы ================= */
   const APP_ID = 'uchet-deneg';
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.4.1';
   const BACKUP_FORMAT = 1;
   const DB_NAME = 'uchet-deneg';
   const DB_STORE = 'kv';
@@ -989,7 +994,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
   function commit() { D = null; save(); render(); }
 
   /* ================= Состояние интерфейса ================= */
-  const ui = { tab: 'accounts', accSeg: 'accounts', month: curMonth(), catMode: 'expense', catEdit: false, closedOpen: false, hiddenOpen: false };
+  const ui = { tab: 'accounts', accSeg: 'accounts', month: curMonth(), catMode: 'expense', catEdit: false, ringSel: null, closedOpen: false, hiddenOpen: false };
   function saveUi() { try { localStorage.setItem(LS_UI, JSON.stringify({ tab: ui.tab, accSeg: ui.accSeg })); } catch (e) { /* не критично */ } }
   function loadUi() {
     try { const v = JSON.parse(localStorage.getItem(LS_UI) || '{}'); if (v && typeof v === 'object') { ui.tab = v.tab; ui.accSeg = v.accSeg; } } catch (e) { /* не критично */ }
@@ -1205,7 +1210,8 @@ button.list-row:active, label.list-row:active { background: var(--press); }
       + '<span class="row-amt">' + amt + '</span></button>';
   }
 
-  function ringSvg(segs) {
+  let lastRing = { segs: [], total: 0 };
+  function ringSvg(segs, selId) {
     const R = 84, W = 11, C = 2 * Math.PI * R;
     const total = segs.reduce((s, x) => s + x.v, 0);
     let out = '<svg viewBox="0 0 200 200" aria-hidden="true">';
@@ -1219,6 +1225,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
         const len = (s.v / total) * C;
         const dash = Math.max(Math.min(len, 1.2), len - gap);
         out += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + s.color + '" stroke-width="' + W + '"'
+          + (selId && s.id !== selId ? ' opacity=".22"' : '')
           + ' stroke-dasharray="' + dash.toFixed(3) + ' ' + (C - dash).toFixed(3) + '" stroke-dashoffset="' + (-(off + gap / 2)).toFixed(3) + '"/>';
         off += len;
       });
@@ -1238,29 +1245,37 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     if (uncat && !edit) items.push({ c: UNCAT, sum: uncat });
     const total = type === 'expense' ? st.totalExpense : st.totalIncome;
     const other = type === 'expense' ? st.totalIncome : st.totalExpense;
-    const segs = items.filter((i) => i.sum > 0).sort((a, b) => b.sum - a.sum).map((i) => ({ v: i.sum, color: safeColor(i.c.color) }));
+    const segs = items.filter((i) => i.sum > 0).sort((a, b) => b.sum - a.sum).map((i) => ({ id: i.c.id || 'uncat', v: i.sum, color: safeColor(i.c.color) }));
+    lastRing = { segs, total };
     const isExp = type === 'expense';
-    el.innerHTML = '<div class="cat-grid' + (edit ? ' editing' : '') + '">'
-      + '<div class="ring-cell"><div class="ring">' + ringSvg(segs)
-      + '<button class="ring-center" data-action="cat-mode" aria-label="Переключить: расходы или доходы">'
-      + '<span class="rc-label">' + (isExp ? 'Расходы' : 'Доходы') + '</span>'
-      + '<span class="rc-main ' + (isExp ? 'neg' : 'pos') + (fmtNum(total).length > 8 ? ' long' : '') + '">' + money(total, 'EUR') + '</span>'
-      + '<span class="rc-sub ' + (isExp ? 'pos' : 'neg') + '">' + money(other, 'EUR') + '</span>'
+    const selItem = !edit && ui.ringSel ? items.find((i) => (i.c.id || 'uncat') === ui.ringSel && i.sum > 0) : null;
+    if (!selItem) ui.ringSel = null;
+    const pct = selItem && total ? selItem.sum / total * 100 : 0;
+    const center = selItem
+      ? '<span class="rc-label rc-name">' + esc(selItem.c.name) + '</span>'
+        + '<span class="rc-main' + (fmtNum(selItem.sum).length > 8 ? ' long' : '') + '">' + money(selItem.sum, 'EUR') + '</span>'
+        + '<span class="rc-sub muted">' + (pct < 1 ? '<1' : Math.round(pct)) + '% ' + (isExp ? 'расходов' : 'доходов') + '</span>'
+      : '<span class="rc-label">' + (isExp ? 'Расходы' : 'Доходы') + '</span>'
+        + '<span class="rc-main ' + (isExp ? 'neg' : 'pos') + (fmtNum(total).length > 8 ? ' long' : '') + '">' + money(total, 'EUR') + '</span>'
+        + '<span class="rc-sub ' + (isExp ? 'pos' : 'neg') + '">' + money(other, 'EUR') + '</span>';
+    el.innerHTML = '<div class="cat-grid' + (edit ? ' editing' : '') + (selItem ? ' has-sel' : '') + '">'
+      + '<div class="ring-cell"><div class="ring" data-action="ring-tap">' + ringSvg(segs, selItem ? ui.ringSel : null)
+      + '<button class="ring-center" data-action="cat-mode" aria-label="' + (selItem ? 'Показать все категории' : 'Переключить: расходы или доходы') + '">' + center
       + '</button></div></div>'
-      + items.map((it) => catCell(it, edit)).join('')
+      + items.map((it) => catCell(it, edit, selItem ? ui.ringSel : null)).join('')
       + (edit ? '<button class="cat cat-add" data-action="cat-add"><span class="cat-name"><span>Новая категория</span></span>'
         + '<span class="cat-circle">' + svgIcon('plus') + '</span><span class="cat-sum">&nbsp;</span></button>' : '')
       + '</div>'
       + '<p class="hint">' + (edit
         ? 'Нажмите на категорию, чтобы изменить или удалить её. Удерживайте и перетащите, чтобы поменять порядок. Центр круга переключает расходы и доходы.'
         : 'Нажмите на категорию, чтобы записать ' + (isExp ? 'трату' : 'доход') + '. Карандаш вверху — добавить, изменить или переставить категории. '
-          + 'Центр круга показывает ' + (isExp ? 'доходы' : 'расходы') + '.')
+          + 'Нажмите на цветной участок круга — подсветится его категория. Центр круга показывает ' + (isExp ? 'доходы' : 'расходы') + '.')
       + (st.skipped ? ' Не учтено ' + opsWord(st.skipped) + ' по счетам, выключенным в меню ≡ → «Учитывать в итогах».' : '') + '</p>';
   }
-  function catCell(it, edit) {
+  function catCell(it, edit, selId) {
     const c = it.c;
     const attrs = edit ? ' data-action="cat-open" data-reorder="1"' : ' data-action="cat"' + (c.id ? ' data-longpress="cat"' : '');
-    return '<button class="cat' + (!edit && !it.sum ? ' zero' : '') + '"' + attrs + ' data-id="' + esc(c.id || '') + '">'
+    return '<button class="cat' + (!edit && !it.sum ? ' zero' : '') + (selId && (c.id || 'uncat') === selId ? ' sel' : '') + '"' + attrs + ' data-id="' + esc(c.id || '') + '">'
       + '<span class="cat-name"><span>' + esc(c.name) + '</span></span>'
       + '<span class="cat-circle" style="--c:' + safeColor(c.color) + '">' + svgIcon(c.icon)
       + (edit ? '<span class="edit-badge">' + svgIcon('pencil') + '</span>' : '') + '</span>'
@@ -2359,6 +2374,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     if (ui.tab === t) { const v = $('#view-' + t); if (v) v.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     ui.tab = t;
     ui.catEdit = false;
+    ui.ringSel = null;
     saveUi();
     render();
   }
@@ -2370,8 +2386,8 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     search: () => openSearch(),
     menu: () => openSettings(),
     backup: () => doBackup(),
-    'month-prev': () => { ui.month = addMonths(ui.month, -1); render(); },
-    'month-next': () => { ui.month = addMonths(ui.month, 1); render(); },
+    'month-prev': () => { ui.month = addMonths(ui.month, -1); ui.ringSel = null; render(); },
+    'month-next': () => { ui.month = addMonths(ui.month, 1); ui.ringSel = null; render(); },
     'month-pick': () => openMonthPicker(),
     acc: (el) => openAccountActions(el.dataset.id),
     debt: (el) => openDebtDetails(el.dataset.id),
@@ -2384,7 +2400,24 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     'cat-add': () => openCategoryForm({ type: ui.catMode }),
     'cat-edit': () => { ui.catEdit = !ui.catEdit; render(); },
     'cat-open': (el) => { const c = derived().catById.get(el.dataset.id); if (c) openCategoryForm({ cat: c }); },
-    'cat-mode': () => { ui.catMode = ui.catMode === 'expense' ? 'income' : 'expense'; render(); },
+    'cat-mode': () => {
+      if (ui.ringSel) { ui.ringSel = null; render(); return; }
+      ui.catMode = ui.catMode === 'expense' ? 'income' : 'expense';
+      render();
+    },
+    'ring-tap': (el, e) => {
+      // Какой сегмент нажат: угол от 12 часов по часовой стрелке
+      if (ui.catEdit || !lastRing.total) return;
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < r.width * 0.3) return;
+      let a = Math.atan2(dx, -dy) / (2 * Math.PI);
+      if (a < 0) a += 1;
+      let acc = 0;
+      const hit = lastRing.segs.find((s) => { acc += s.v / lastRing.total; return a <= acc; }) || lastRing.segs[lastRing.segs.length - 1];
+      ui.ringSel = ui.ringSel === hit.id ? null : hit.id;
+      render();
+    },
     tx: (el) => { const t = state.transactions.find((x) => x.id === el.dataset.id); if (t) openTxForm({ tx: t }); },
     'new-tx': () => openTxForm({})
   };
