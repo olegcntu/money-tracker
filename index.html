@@ -2000,6 +2000,7 @@ button.list-row:active, label.list-row:active { background: var(--press); }
     if (isFinite(when)) state.settings.lastBackup = Math.max(state.settings.lastBackup || 0, when);
     commit();
     toast('Данные восстановлены');
+    maybeAutoUpdateRates();
   }
   async function wipeAll() {
     if (!(await confirmDlg('Удалить все данные?', 'Будут удалены счета, категории, операции, долги и настройки на этом устройстве.', 'Удалить'))) return;
