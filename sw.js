@@ -2,7 +2,7 @@
    Strategy: stale-while-revalidate. Files are served from the cache right away and refreshed
    from the network in the background, so a new version is picked up on the next launch.
    No user data is stored or sent here. */
-const CACHE = 'uchet-deneg-v8';
+const CACHE = 'uchet-deneg-v9';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png',

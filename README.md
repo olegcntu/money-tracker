@@ -25,9 +25,10 @@
 ## Features
 
 - **Accounts and savings** in EUR, UAH and USD, with totals converted to EUR. You choose which accounts count toward the totals.
+- **Transfers** between any accounts, savings included, from an account's menu or the ⇄ button. A transfer between currencies records the exact amount received.
 - **Exchange rates** refresh automatically once a week from the National Bank of Ukraine, with a public fallback source, and can be edited by hand.
 - **Categories** for expenses and income around a donut chart. Tap a segment to highlight its category; edit mode adds, edits and reorders categories by drag and drop.
-- **Transactions** grouped by day, with month navigation, search across all months and transfers between currencies.
+- **Transactions** grouped by day, with month navigation and search across all months.
 - **Debts** in both directions ("owed to me" and "I owe") with partial repayments.
 - **Import from 2wallet** CSV exports. Re-importing the same file does not create duplicates, and the app asks for the current balance of each new account, since the export has no opening balances.
 - **Backup and restore** as a single JSON file (Share → Save to Files), with a reminder when the last backup is more than a month old.

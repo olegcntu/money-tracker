@@ -6,7 +6,7 @@
   // Storage identifiers come from the app's Russian name ("Uchet deneg"). Keep them stable:
   // saved data and backups depend on them.
   const APP_ID = 'uchet-deneg';
-  const APP_VERSION = '1.4.3';
+  const APP_VERSION = '1.5.0';
   const BACKUP_FORMAT = 1;
   const DB_NAME = 'uchet-deneg';
   const DB_STORE = 'kv';
@@ -707,7 +707,9 @@
     $('#menuDot').hidden = !needsBackup();
     let right = '';
     if (ui.tab === 'accounts') {
-      right = '<button class="icon-btn" data-action="add" aria-label="' + (ui.accSeg === 'debts' ? 'Добавить долг' : 'Добавить счёт') + '">' + svgIcon('plus') + '</button>';
+      right = (ui.accSeg === 'debts' || visibleAccounts().length < 2 ? ''
+        : '<button class="icon-btn" data-action="transfer" aria-label="Перевод между счетами">' + svgIcon('transfer') + '</button>')
+        + '<button class="icon-btn" data-action="add" aria-label="' + (ui.accSeg === 'debts' ? 'Добавить долг' : 'Добавить счёт') + '">' + svgIcon('plus') + '</button>';
     } else if (ui.tab === 'categories') {
       right = ui.catEdit
         ? '<button class="tb-text" data-action="cat-edit">Готово</button>'
@@ -717,7 +719,7 @@
     }
     $('#tbRight').innerHTML = right;
     if (ui.tab === 'accounts') {
-      $('#subbar').innerHTML = '<div class="seg" role="tablist">' + [['accounts', 'Счета', 'wallet'], ['debts', 'Долги', 'transfer']].map((s) =>
+      $('#subbar').innerHTML = '<div class="seg" role="tablist">' + [['accounts', 'Счета', 'wallet'], ['debts', 'Долги', 'users']].map((s) =>
         '<button role="tab" aria-selected="' + (ui.accSeg === s[0]) + '" class="' + (ui.accSeg === s[0] ? 'on' : '') + '" data-action="acc-seg" data-v="' + s[0] + '">'
         + svgIcon(s[2]) + s[1] + '</button>').join('') + '</div>';
     } else {
@@ -953,6 +955,16 @@
   }
 
   /* ---------- Transaction ---------- */
+  // A transfer needs a second visible account to send the money to
+  const canTransferFrom = (id) => state.accounts.some((a) => a.id !== id && a.group !== 'hidden');
+  function openTransfer(fromId) {
+    const ok = fromId ? canTransferFrom(fromId) : visibleAccounts().length >= 2;
+    if (!ok) {
+      alertDlg('Нужен ещё один счёт', 'Перевод делается между двумя счетами. Добавьте счёт кнопкой «+» на вкладке «Счета».');
+      return;
+    }
+    openTxForm({ type: 'transfer', accountId: fromId || null });
+  }
   function openTxForm(o) {
     o = o || {};
     const tx = o.tx || null;
@@ -1031,7 +1043,9 @@
       const el = q('target');
       if (f.type === 'transfer') {
         if (f.toAccountId === f.accountId) f.toAccountId = null;
-        el.innerHTML = '<div class="flabel">Куда</div><div class="chips">' + accChips(f.toAccountId, f.accountId, 'to') + '</div><div class="ferr" data-k="toErr" hidden></div>';
+        const chips = accChips(f.toAccountId, f.accountId, 'to');
+        el.innerHTML = '<div class="flabel">Куда</div>' + (chips ? '<div class="chips">' + chips + '</div>'
+          : '<div class="fhint">Других счетов нет. Добавьте счёт на вкладке «Счета».</div>') + '<div class="ferr" data-k="toErr" hidden></div>';
       } else {
         const c = f.categoryId ? derived().catById.get(f.categoryId) : null;
         if (f.categoryId && (!c || c.type !== f.type)) f.categoryId = null;
@@ -1246,11 +1260,13 @@
     const a = derived().accById.get(id);
     if (!a) return;
     const v = await actionSheet(a.name, money(derived().bal.get(id) || 0, a.currency), [
+      ...(canTransferFrom(id) ? [{ label: 'Перевести', value: 'transfer', icon: 'transfer' }] : []),
       { label: 'Транзакции счёта', value: 'tx', icon: 'list' },
       { label: 'Изменить', value: 'edit', icon: 'pencil' },
       { label: 'Удалить', value: 'del', icon: 'trash', danger: true }
     ]);
-    if (v === 'tx') openAccountTx(id);
+    if (v === 'transfer') openTransfer(id);
+    else if (v === 'tx') openAccountTx(id);
     else if (v === 'edit') openAccountForm(a);
     else if (v === 'del') deleteAccount(a);
   }
@@ -1974,6 +1990,7 @@
     tab: (el) => setTab(el.dataset.v),
     'acc-seg': (el) => { ui.accSeg = el.dataset.v; saveUi(); render(); },
     add: () => (ui.accSeg === 'debts' ? openDebtForm() : openAccountForm()),
+    transfer: () => openTransfer(),
     'new-account': () => openAccountForm(),
     search: () => openSearch(),
     menu: () => openSettings(),
